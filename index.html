@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>«Բեովուլֆ» և «Սասունցի Դավիթ» — Միլիոնատեր</title>
+  <style>
+    :root {
+      --bg-deep: #060b19;
+      --bg-mid: #0d1b3e;
+      --stage-card: rgba(14, 27, 61, 0.92);
+      --gold: #f5b935;
+      --gold-bright: #ffe07d;
+      --gold-dim: #9c7218;
+      --text-main: #f4f7ff;
+      --text-muted: #b8c4e0;
+      --lock-bg: #d97706;
+      --correct-bg: #15803d;
+      --correct-border: #4ade80;
+      --wrong-bg: #b91c1c;
+      --wrong-border: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", "Sylfaen", "Noto Sans Armenian", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 15%, #19326e 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: rgba(4, 9, 22, 0.85);
+      border-bottom: 2px solid rgba(245, 185, 53, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-top {
+      background: rgba(245, 185, 53, 0.14);
+      color: var(--gold-bright);
+      border: 1.5px solid var(--gold);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-top:hover {
+      background: rgba(245, 185, 53, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Start Screen */
+    .start-screen {
+      text-align: center;
+      background: var(--stage-card);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 40px 28px;
+      box-shadow: 0 0 40px rgba(245, 185, 53, 0.18);
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .start-screen h1 {
+      font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+      color: var(--gold-bright);
+      margin-bottom: 12px;
+      text-shadow: 0 2px 14px rgba(245, 185, 53, 0.35);
+    }
+
+    .start-screen p {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, var(--gold) 0%, #d99b16 100%);
+      color: #091124;
+      border: none;
+      padding: 16px 42px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(245, 185, 53, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-start:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 30px rgba(245, 185, 53, 0.6);
+    }
+
+    /* Main Game Grid */
+    .game-grid {
+      display: none;
+      grid-template-columns: 1fr 300px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .game-grid.active {
+      display: grid;
+    }
+
+    @media (max-width: 960px) {
+      .game-grid.active {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Stage Left */
+    .stage-panel {
+      background: var(--stage-card);
+      border: 2px solid rgba(245, 185, 53, 0.55);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .lang-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: rgba(245, 185, 53, 0.2);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold);
+    }
+
+    .lifelines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .lifeline-btn {
+      background: linear-gradient(180deg, #1b3573 0%, #0d1b3e 100%);
+      color: var(--gold-bright);
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lifeline-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #274b9e 0%, #132859 100%);
+      transform: translateY(-1px);
+    }
+
+    .lifeline-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+      border-color: #64748b;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .hint-banner {
+      display: none;
+      background: rgba(245, 185, 53, 0.14);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      color: var(--gold-bright);
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .hint-banner.show {
+      display: block;
+    }
+
+    .question-box {
+      background: linear-gradient(90deg, rgba(8, 17, 42, 0.95) 0%, rgba(22, 43, 94, 0.95) 50%, rgba(8, 17, 42, 0.95) 100%);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 24px 22px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .question-text {
+      font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .answers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 680px) {
+      .answers-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .answer-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background: linear-gradient(90deg, #0b1633 0%, #152b63 100%);
+      color: var(--text-main);
+      border: 2px solid rgba(245, 185, 53, 0.65);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 1.12rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      min-height: 68px;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      border-color: var(--gold-bright);
+      background: linear-gradient(90deg, #132554 0%, #1f3f8c 100%);
+      transform: translateY(-1px);
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+    }
+
+    .answer-btn.eliminated {
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    .answer-btn.selected-lock {
+      background: linear-gradient(90deg, #92400e 0%, var(--lock-bg) 100%);
+      border-color: var(--gold-bright);
+      color: #fff;
+    }
+
+    .answer-btn.correct {
+      background: linear-gradient(90deg, #14532d 0%, var(--correct-bg) 100%);
+      border-color: var(--correct-border);
+      color: #fff;
+    }
+
+    .answer-btn.wrong {
+      background: linear-gradient(90deg, #7f1d1d 0%, var(--wrong-bg) 100%);
+      border-color: var(--wrong-border);
+      color: #fff;
+    }
+
+    .opt-letter {
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 52px;
+    }
+
+    .feedback-text {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .btn-primary-action {
+      background: linear-gradient(135deg, var(--gold) 0%, #d99b16 100%);
+      color: #081022;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-primary-action:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary-action:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Prize Ladder Right */
+    .ladder-panel {
+      background: var(--stage-card);
+      border: 2px solid rgba(245, 185, 53, 0.45);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .ladder-title {
+      text-align: center;
+      color: var(--gold-bright);
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: 0.4px;
+    }
+
+    .ladder-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 5px;
+    }
+
+    .ladder-step {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(8, 16, 38, 0.65);
+    }
+
+    .ladder-step.safe {
+      color: var(--gold-bright);
+      border-left: 3px solid var(--gold);
+    }
+
+    .ladder-step.current {
+      background: linear-gradient(90deg, #b45309 0%, var(--gold) 100%);
+      color: #070e1f;
+      font-weight: 800;
+    }
+
+    .ladder-step.passed {
+      color: #4ade80;
+    }
+
+    /* End Screen */
+    .end-screen {
+      display: none;
+      text-align: center;
+      background: var(--stage-card);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 40px 28px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .end-screen.active {
+      display: block;
+    }
+
+    .end-screen h2 {
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      color: var(--gold-bright);
+      margin-bottom: 12px;
+    }
+
+    .prize-display {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #4ade80;
+      margin: 16px 0;
+    }
+
+    .rank-display {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>👑</span>
+      <span>«Բեովուլֆ» և «Սասունցի Դավիթ» — Միլիոնատեր</span>
+    </div>
+    <div class="topbar-controls">
+      <button class="btn-top" id="soundToggleBtn" type="button">🔊 Ձայնը միացված է</button>
+      <button class="btn-top" id="downloadBtn" type="button">⬇ Ներբեռնել index.html</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="start-screen" id="startScreen">
+      <h1>Ո՞վ է ուզում դառնալ Միլիոնատեր</h1>
+      <p>
+        9-րդ դասարանի ինտերակտիվ վիկտորինա՝ 10 խառը հարցերով (5 հայերեն, 5 անգլերեն)։<br />
+        Համեմատենք անգլո-սաքսոնական «Բեովուլֆ» էպոսն ու մեր «Սասունցի Դավիթ»-ը՝ օգտագործելով 3 օգնություն։
+      </p>
+      <button class="btn-start" id="startBtn" type="button">Սկսել խաղը</button>
+    </section>
+
+    <section class="game-grid" id="gameGrid">
+      <div class="stage-panel">
+        <div class="stage-header">
+          <div class="q-meta">
+            <span id="qCounter">Հարց 1 / 10</span>
+            <span class="lang-badge" id="langBadge">HY</span>
+          </div>
+          <div class="lifelines">
+            <button class="lifeline-btn" id="life5050" type="button">50 : 50</button>
+            <button class="lifeline-btn" id="lifeAudience" type="button">Դահլիճ</button>
+            <button class="lifeline-btn" id="lifePhone" type="button">Զանգ հուշողին</button>
+          </div>
+        </div>
+
+        <div class="hint-banner" id="hintBanner"></div>
+
+        <div class="question-box">
+          <div class="question-text" id="questionText"></div>
+        </div>
+
+        <div class="answers-grid" id="answersGrid"></div>
+
+        <div class="action-bar">
+          <div class="feedback-text" id="feedbackText">Ընտրեք պատասխանը և հաստատեք։</div>
+          <button class="btn-primary-action" id="actionBtn" type="button" disabled>Վերջնակա՞ն պատասխան</button>
+        </div>
+      </div>
+
+      <aside class="ladder-panel">
+        <div class="ladder-title">Մրցանակային սանդղակ</div>
+        <ul class="ladder-list" id="ladderList"></ul>
+      </aside>
+    </section>
+
+    <section class="end-screen" id="endScreen">
+      <h2 id="endTitle">Խաղն ավարտվեց</h2>
+      <div class="prize-display" id="endPrize">0</div>
+      <div class="rank-display" id="endRank"></div>
+      <button class="btn-start" id="restartBtn" type="button">Խաղալ նորից</button>
+    </section>
+  </main>
+
+  <script>
+    const PRIZES = [
+      "1,000", "2,000", "5,000", "10,000", "25,000",
+      "50,000", "100,000", "250,000", "500,000", "1,000,000"
+    ];
+
+    const QUESTIONS = [
+      {
+        lang: "HY",
+        question: "Ո՞ր ժամանակաշրջանն է ընդգրկում անգլո-սաքսոնական դարաշրջանը։",
+        options: [
+          "Մ.թ. 449–1066 թթ.",
+          "Մ.թ.ա. 500–100 թթ.",
+          "Մ.թ. 1200–1500 թթ.",
+          "Մ.թ. 1066–1485 թթ."
+        ],
+        correct: 0,
+        explanation: "Անգլո-սաքսոնական դարաշրջանը սկսվել է մ.թ. 449 թ. գերմանական ցեղերի գաղթով և ավարտվել 1066 թ.։",
+        hint: "Հուշում. սկսվում է 5-րդ դարի կեսին (449 թ.) և ավարտվում Նորմանդական նվաճմամբ (1066 թ.)։"
+      },
+      {
+        lang: "EN",
+        question: "Which three Germanic tribes migrated to Britain and laid the foundations of Old English?",
+        options: [
+          "Vikings, Celts, and Romans",
+          "Angles, Saxons, and Jutes",
+          "Normans, Franks, and Goths",
+          "Picts, Scots, and Britons"
+        ],
+        correct: 1,
+        explanation: "The Angles, Saxons, and Jutes shaped early Anglo-Saxon England and the Old English language.",
+        hint: "Hint: Their names sound closely like 'England' and 'Anglo-Saxon'."
+      },
+      {
+        lang: "HY",
+        question: "Ինչպե՞ս է կառուցված «Բեովուլֆ» էպոսը՝ ի տարբերություն «Սասունցի Դավթի» չորս ճյուղերի։",
+        options: [
+          "Մեկ հերոսի կյանքի երեք մեծ մարտերի շուրջ",
+          "Տասներկու կարճ առակների տեսքով",
+          "Միայն մեկ գիշերվա ճակատամարտի մասին",
+          "Ութ տարբեր թագավորների կենսագրություններով"
+        ],
+        correct: 0,
+        explanation: "«Բեովուլֆը» կառուցված է երեք մեծ մարտերի շուրջ՝ Գրենդելի, նրա մոր և դահիճ վիշապի դեմ։",
+        hint: "Հուշում. հիշիր երեք հիմնական մենամարտերը հերոսի երիտասարդության և ծերության շրջանում։"
+      },
+      {
+        lang: "EN",
+        question: "How does young Beowulf fight Grendel at Heorot hall?",
+        options: [
+          "With a magical golden sword",
+          "With a bow and poison arrows",
+          "Bare-handed without weapons",
+          "On horseback with a lance"
+        ],
+        correct: 2,
+        explanation: "Beowulf refuses weapons to match Grendel's ferocity and tears off the monster's arm with his bare hands.",
+        hint: "Hint: He chooses not to use a sword and relies on the strength of thirty men."
+      },
+      {
+        lang: "HY",
+        question: "Որտե՞ղ է տեղի ունենում Բեովուլֆի երկրորդ մարտը՝ Գրենդելի մոր դեմ։",
+        options: [
+          "Մռայլ լճի խորքում գտնվող ստորջրյա քարանձավում",
+          "Հեորոտի ոսկեզօծ դահլիճում",
+          "Բարձր լեռան գագաթին",
+          "Անապատի ավազների մեջ"
+        ],
+        correct: 0,
+        explanation: "Բեովուլֆը սուզվում է մռայլ լիճը և ստորջրյա քարանձավում կռվում վրեժխնդիր մոր դեմ։",
+        hint: "Հուշում. սա խորը, խավար ու առեղծվածային ջրային տարածք է։"
+      },
+      {
+        lang: "EN",
+        question: "How many years pass before Beowulf's third battle against the fire-breathing dragon?",
+        options: [
+          "5 years",
+          "50 years",
+          "10 years",
+          "100 years"
+        ],
+        correct: 1,
+        explanation: "Fifty years later, an aging King Beowulf defends his people against the awakened treasure-guarding dragon.",
+        hint: "Hint: Beowulf rules peacefully for half a century as an old king."
+      },
+      {
+        lang: "HY",
+        question: "Ո՞վ է միակ երիտասարդ ռազմիկը, որը չի փախչում և մնում է Բեովուլֆի կողքին վիշապի դեմ մարտում։",
+        options: [
+          "Վիգլաֆը",
+          "Հրոտգարը",
+          "Ալֆրեդը",
+          "Էդվարդը"
+        ],
+        correct: 0,
+        explanation: "Վիգլաֆը մարմնավորում է հերոսական հավատարմությունը՝ մնալով ծեր թագավորի կողքին։",
+        hint: "Հուշում. նրա անունը սկսվում է «Վ» տառով և խորհրդանշում է հավատարմությունը։"
+      },
+      {
+        lang: "EN",
+        question: "What does the Old English concept of 'Wyrd' refer to?",
+        options: [
+          "A magic shield",
+          "Inevitable fate",
+          "A royal feast",
+          "A sea voyage"
+        ],
+        correct: 1,
+        explanation: "'Wyrd' represents fate in Anglo-Saxon culture, where courage and renown endure even when fate is unavoidable.",
+        hint: "Hint: Think about destiny that cannot be escaped in heroic tales."
+      },
+      {
+        lang: "HY",
+        question: "Ի՞նչն է բնորոշ «Սասունցի Դավթին»՝ ի տարբերություն «Բեովուլֆի»։",
+        options: [
+          "Չորս ճյուղերով սերունդների պայքարը հանուն ազատության և հայրենիքի",
+          "Միայն մեկ հերոսի կյանքը՝ առանց ընտանիքի ճյուղերի",
+          "Գործողության տեղի ունենալը բացառապես սառցե լճում",
+          "Հերոսի անմահ աստված լինելը"
+        ],
+        correct: 0,
+        explanation: "«Սասունցի Դավիթը» ընդգրկում է չորս ճյուղ՝ սերնդեսերունդ փոխանցվող ազատագրական ոգով։",
+        hint: "Հուշում. Սանասար ու Բաղդասար, Մեծ Մհեր, Դավիթ և Փոքր Մհեր՝ հանուն Սասնա ազատության։"
+      },
+      {
+        lang: "EN",
+        question: "What do Beowulf and David of Sassoun share at their core as epic heroes?",
+        options: [
+          "Both are immortal gods",
+          "Both are mortal heroes risking their lives to protect their people",
+          "Both rule the same kingdom in Britain",
+          "Both refuse ever to fight for others"
+        ],
+        correct: 1,
+        explanation: "Despite distinct worlds and traditions, both are mortal heroes driven by courage and sacrifice for their people.",
+        hint: "Hint: Neither is a god, and both put their people's safety first."
+      }
+    ];
+
+    let currentIdx = 0;
+    let selectedIdx = null;
+    let isLocked = false;
+    let isResolved = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const startScreen = document.getElementById("startScreen");
+    const gameGrid = document.getElementById("gameGrid");
+    const endScreen = document.getElementById("endScreen");
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    const qCounter = document.getElementById("qCounter");
+    const langBadge = document.getElementById("langBadge");
+    const questionText = document.getElementById("questionText");
+    const answersGrid = document.getElementById("answersGrid");
+    const feedbackText = document.getElementById("feedbackText");
+    const actionBtn = document.getElementById("actionBtn");
+    const ladderList = document.getElementById("ladderList");
+    const hintBanner = document.getElementById("hintBanner");
+
+    const life5050 = document.getElementById("life5050");
+    const lifeAudience = document.getElementById("lifeAudience");
+    const lifePhone = document.getElementById("lifePhone");
+
+    function playTone(freq, duration, type = "sine", delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function sfxSelect() {
+      playTone(440, 0.12, "triangle", 0);
+    }
+
+    function sfxLock() {
+      playTone(330, 0.14, "sawtooth", 0);
+      playTone(392, 0.18, "sawtooth", 0.12);
+    }
+
+    function sfxCorrect() {
+      playTone(523.25, 0.16, "triangle", 0);
+      playTone(659.25, 0.16, "triangle", 0.12);
+      playTone(783.99, 0.32, "triangle", 0.24);
+    }
+
+    function sfxWrong() {
+      playTone(220, 0.25, "sawtooth", 0);
+      playTone(164.81, 0.4, "sawtooth", 0.18);
+    }
+
+    function renderLadder() {
+      ladderList.innerHTML = "";
+      PRIZES.forEach((amount, idx) => {
+        const li = document.createElement("li");
+        li.className = "ladder-step";
+        if (idx === 4 || idx === 9) li.classList.add("safe");
+        if (idx < currentIdx) li.classList.add("passed");
+        if (idx === currentIdx) li.classList.add("current");
+        li.innerHTML = `<span>${idx + 1}.</span><span>${amount}</span>`;
+        ladderList.appendChild(li);
+      });
+    }
+
+    function loadQuestion() {
+      const q = QUESTIONS[currentIdx];
+      selectedIdx = null;
+      isLocked = false;
+      isResolved = false;
+
+      qCounter.textContent = `Հարց ${currentIdx + 1} / ${QUESTIONS.length}`;
+      langBadge.textContent = q.lang;
+      questionText.textContent = q.question;
+      hintBanner.classList.remove("show");
+      hintBanner.textContent = "";
+      feedbackText.textContent = q.lang === "HY"
+        ? "Ընտրեք պատասխանը և սեղմեք «Վերջնակա՞ն պատասխան»։"
+        : "Select an answer and click «Վերջնակա՞ն պատասխան».";
+
+      actionBtn.textContent = "Վերջնակա՞ն պատասխան";
+      actionBtn.disabled = true;
+
+      const letters = ["A", "B", "C", "D"];
+      answersGrid.innerHTML = "";
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "answer-btn";
+        btn.dataset.index = idx;
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}:</span><span>${opt}</span>`;
+        btn.addEventListener("click", () => handleSelect(idx));
+        answersGrid.appendChild(btn);
+      });
+
+      renderLadder();
+    }
+
+    function handleSelect(idx) {
+      if (isLocked || isResolved) return;
+      const buttons = answersGrid.querySelectorAll(".answer-btn");
+      if (buttons[idx].classList.contains("eliminated")) return;
+
+      selectedIdx = idx;
+      sfxSelect();
+
+      buttons.forEach((b, i) => {
+        b.style.outline = i === idx ? "2px solid var(--gold-bright)" : "none";
+      });
+
+      actionBtn.disabled = false;
+      feedbackText.textContent = "Պատրաստ եք ֆիքսել ընտրությունը։";
+    }
+
+    function lockAnswer() {
+      if (selectedIdx === null || isLocked || isResolved) return;
+      isLocked = true;
+      sfxLock();
+
+      const buttons = answersGrid.querySelectorAll(".answer-btn");
+      buttons.forEach((b) => {
+        b.disabled = true;
+        b.style.outline = "none";
+      });
+      buttons[selectedIdx].classList.add("selected-lock");
+
+      feedbackText.textContent = "Պատասխանը ֆիքսված է... Ստուգում ենք։";
+      actionBtn.disabled = true;
+
+      setTimeout(revealAnswer, 650);
+    }
+
+    function revealAnswer() {
+      const q = QUESTIONS[currentIdx];
+      isLocked = false;
+      isResolved = true;
+
+      const buttons = answersGrid.querySelectorAll(".answer-btn");
+      buttons[q.correct].classList.remove("selected-lock");
+      buttons[q.correct].classList.add("correct");
+
+      if (selectedIdx === q.correct) {
+        sfxCorrect();
+        feedbackText.textContent = `Ճիշտ է։ ${q.explanation}`;
+        if (currentIdx === QUESTIONS.length - 1) {
+          actionBtn.textContent = "Ավարտել խաղը";
+        } else {
+          actionBtn.textContent = "Հաջորդ հարցը →";
+        }
+        actionBtn.disabled = false;
+      } else {
+        sfxWrong();
+        if (selectedIdx !== null) {
+          buttons[selectedIdx].classList.remove("selected-lock");
+          buttons[selectedIdx].classList.add("wrong");
+        }
+        feedbackText.textContent = `Սխալ պատասխան։ ${q.explanation}`;
+        actionBtn.textContent = "Տեսնել արդյունքը";
+        actionBtn.disabled = false;
+      }
+    }
+
+    function nextStep() {
+      const q = QUESTIONS[currentIdx];
+      if (selectedIdx !== q.correct) {
+        finishGame(false);
+        return;
+      }
+      if (currentIdx === QUESTIONS.length - 1) {
+        finishGame(true);
+        return;
+      }
+      currentIdx += 1;
+      loadQuestion();
+    }
+
+    function finishGame(wonAll) {
+      gameGrid.classList.remove("active");
+      endScreen.classList.add("active");
+
+      let wonPrize = "0";
+      if (wonAll) {
+        wonPrize = PRIZES[PRIZES.length - 1];
+      } else if (currentIdx >= 5) {
+        wonPrize = PRIZES[4];
+      } else if (currentIdx > 0) {
+        wonPrize = PRIZES[currentIdx - 1];
+      }
+
+      document.getElementById("endTitle").textContent = wonAll
+        ? "Շնորհավորում ենք՝ Դուք դարձաք Միլիոնատեր։"
+        : "Խաղն ավարտվեց";
+      document.getElementById("endPrize").textContent = `Շահում՝ ${wonPrize}`;
+
+      let rank = "Սկսնակ ասացող";
+      if (wonAll) rank = "Էպոսների գերագույն վարպետ";
+      else if (currentIdx >= 7) rank = "Իմաստուն ռազմիկ";
+      else if (currentIdx >= 4) rank = "Հավատարիմ զինակից";
+
+      document.getElementById("endRank").textContent = `Կոչում՝ ${rank}`;
+    }
+
+    life5050.addEventListener("click", () => {
+      if (isLocked || isResolved) return;
+      life5050.disabled = true;
+      const q = QUESTIONS[currentIdx];
+      const wrongIndices = [0, 1, 2, 3].filter((i) => i !== q.correct);
+      wrongIndices.sort(() => Math.random() - 0.5);
+      const toHide = wrongIndices.slice(0, 2);
+
+      const buttons = answersGrid.querySelectorAll(".answer-btn");
+      toHide.forEach((i) => buttons[i].classList.add("eliminated"));
+      hintBanner.textContent = "50:50 օգնությունը հեռացրեց երկու սխալ տարբերակ։";
+      hintBanner.classList.add("show");
+    });
+
+    lifeAudience.addEventListener("click", () => {
+      if (isLocked || isResolved) return;
+      lifeAudience.disabled = true;
+      const q = QUESTIONS[currentIdx];
+      const letters = ["A", "B", "C", "D"];
+      const buttons = answersGrid.querySelectorAll(".answer-btn");
+      const active = [0, 1, 2, 3].filter((i) => !buttons[i].classList.contains("eliminated"));
+
+      let remaining = 100;
+      const poll = {};
+      const correctShare = active.includes(q.correct) ? Math.floor(Math.random() * 21) + 52 : 0;
+      if (correctShare > 0) {
+        poll[q.correct] = correctShare;
+        remaining -= correctShare;
+      }
+
+      const others = active.filter((i) => i !== q.correct);
+      others.forEach((idx, i) => {
+        if (i === others.length - 1) {
+          poll[idx] = remaining;
+        } else {
+          const share = Math.floor(Math.random() * (remaining + 1));
+          poll[idx] = share;
+          remaining -= share;
+        }
+      });
+
+      const parts = active.map((i) => `${letters[i]}: ${poll[i]}%`);
+      hintBanner.textContent = `Դահլիճի քվեարկություն — ${parts.join("  |  ")}`;
+      hintBanner.classList.add("show");
+    });
+
+    lifePhone.addEventListener("click", () => {
+      if (isLocked || isResolved) return;
+      lifePhone.disabled = true;
+      const q = QUESTIONS[currentIdx];
+      hintBanner.textContent = q.hint;
+      hintBanner.classList.add("show");
+    });
+
+    actionBtn.addEventListener("click", () => {
+      if (!isResolved) {
+        lockAnswer();
+      } else {
+        nextStep();
+      }
+    });
+
+    startBtn.addEventListener("click", () => {
+      currentIdx = 0;
+      life5050.disabled = false;
+      lifeAudience.disabled = false;
+      lifePhone.disabled = false;
+      startScreen.style.display = "none";
+      endScreen.classList.remove("active");
+      gameGrid.classList.add("active");
+      loadQuestion();
+    });
+
+    restartBtn.addEventListener("click", () => {
+      currentIdx = 0;
+      life5050.disabled = false;
+      lifeAudience.disabled = false;
+      lifePhone.disabled = false;
+      endScreen.classList.remove("active");
+      gameGrid.classList.add("active");
+      loadQuestion();
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? "🔊 Ձայնը միացված է" : "🔇 Ձայնն անջատված է";
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      const blob = new Blob([document.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
